@@ -43,3 +43,10 @@ Status: commit 4 validado e enviado ao GitHub.
 - Adicionadas validações de campos e confirmação ao sair com dados preenchidos.
 - O botão de salvar valida os dados (a gravação no Supabase será conectada no Commit 6).
 - Validações executadas: `flutter analyze` e `flutter test`.
+
+## Commit 6 — Salvamento no Supabase e catálogo inicial
+
+- `FilmeService` ganhou `adicionarFilme()` e `enviarImagem()` para upload no Supabase Storage.
+- `lib/admin.dart` passou a salvar filmes no banco, com upload de imagem, indicador de carregamento e mensagens de sucesso/erro.
+- Criado `supabase/seed.sql` com ajustes de colunas/policies e um catálogo inicial de filmes.
+- Validações executadas: `flutter analyze` e `flutter test`.

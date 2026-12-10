@@ -1,6 +1,11 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'config/supabase_config.dart';
+import 'models/filme.dart';
+import 'services/filme_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +49,9 @@ class _TelaCadastroFilmeState extends State<TelaCadastroFilme> {
   final _sinopseController = TextEditingController();
   final _imagemController = TextEditingController();
   final _comentarioController = TextEditingController();
+  final _notaController = TextEditingController(text: '0');
+  final _filmeService = FilmeService();
+  final _picker = ImagePicker();
 
   final List<String> _generos = const [
     'Ação',
@@ -59,14 +67,19 @@ class _TelaCadastroFilmeState extends State<TelaCadastroFilme> {
 
   String? _generoSelecionado;
   bool _destaque = false;
+  bool _salvando = false;
+  Uint8List? _imagemBytes;
+  String? _nomeImagem;
 
   bool get _temDadosPreenchidos {
     return _tituloController.text.trim().isNotEmpty ||
         _sinopseController.text.trim().isNotEmpty ||
         _imagemController.text.trim().isNotEmpty ||
         _comentarioController.text.trim().isNotEmpty ||
+        _notaController.text.trim() != '0' ||
         _generoSelecionado != null ||
-        _destaque;
+        _destaque ||
+        _imagemBytes != null;
   }
 
   Future<bool> _confirmarSaida() async {
@@ -97,17 +110,86 @@ class _TelaCadastroFilmeState extends State<TelaCadastroFilme> {
     return sair ?? false;
   }
 
-  void _salvar() {
+  Future<void> _escolherImagem() async {
+    final arquivo = await _picker.pickImage(source: ImageSource.gallery);
+    if (arquivo == null) return;
+
+    final bytes = await arquivo.readAsBytes();
+    setState(() {
+      _imagemBytes = bytes;
+      _nomeImagem = arquivo.name;
+    });
+  }
+
+  Future<void> _salvar() async {
     final valido = _formKey.currentState?.validate() ?? false;
     if (!valido) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Dados válidos. O salvamento no Supabase será conectado no próximo commit.',
-        ),
-      ),
-    );
+    if (_imagemBytes == null && _imagemController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Escolha uma imagem ou informe a URL.')),
+      );
+      return;
+    }
+
+    setState(() {
+      _salvando = true;
+    });
+
+    try {
+      var imagemUrl = _imagemController.text.trim();
+      if (_imagemBytes != null) {
+        imagemUrl = await _filmeService.enviarImagem(
+          bytes: _imagemBytes!,
+          nomeArquivo: _nomeImagem ?? 'filme.jpg',
+        );
+      }
+
+      final nota = double.tryParse(_notaController.text.trim().replaceAll(',', '.')) ?? 0.0;
+
+      final filme = Filme(
+        titulo: _tituloController.text.trim(),
+        sinopse: _sinopseController.text.trim(),
+        genero: _generoSelecionado ?? 'Sem gênero',
+        avaliacao: nota.clamp(0, 10),
+        imagemUrl: imagemUrl,
+        comentario: _comentarioController.text.trim().isEmpty
+            ? null
+            : _comentarioController.text.trim(),
+        destaque: _destaque,
+      );
+
+      await _filmeService.adicionarFilme(filme);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Filme salvo com sucesso!')),
+      );
+
+      _formKey.currentState?.reset();
+      _tituloController.clear();
+      _sinopseController.clear();
+      _imagemController.clear();
+      _comentarioController.clear();
+      _notaController.text = '0';
+      setState(() {
+        _generoSelecionado = null;
+        _destaque = false;
+        _imagemBytes = null;
+        _nomeImagem = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro ao salvar filme: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _salvando = false;
+        });
+      }
+    }
   }
 
   @override
@@ -116,6 +198,7 @@ class _TelaCadastroFilmeState extends State<TelaCadastroFilme> {
     _sinopseController.dispose();
     _imagemController.dispose();
     _comentarioController.dispose();
+    _notaController.dispose();
     super.dispose();
   }
 
@@ -198,26 +281,34 @@ class _TelaCadastroFilmeState extends State<TelaCadastroFilme> {
                 },
               ),
               const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _salvando ? null : _escolherImagem,
+                icon: const Icon(Icons.photo_library),
+                label: Text(
+                  _nomeImagem == null
+                      ? 'Escolher imagem do dispositivo'
+                      : 'Imagem selecionada: $_nomeImagem',
+                ),
+              ),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _imagemController,
                 decoration: const InputDecoration(
-                  labelText: 'URL da imagem *',
+                  labelText: 'URL da imagem (opcional se enviar arquivo)',
                   hintText: 'https://...',
                   border: OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.url,
                 textInputAction: TextInputAction.next,
-                validator: (valor) {
-                  final texto = valor?.trim() ?? '';
-                  if (texto.isEmpty) {
-                    return 'Informe a URL da imagem.';
-                  }
-                  final uri = Uri.tryParse(texto);
-                  if (uri == null || !uri.hasScheme) {
-                    return 'Informe uma URL válida.';
-                  }
-                  return null;
-                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _notaController,
+                decoration: const InputDecoration(
+                  labelText: 'Nota do público (0 a 10)',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -248,9 +339,15 @@ class _TelaCadastroFilmeState extends State<TelaCadastroFilme> {
               ),
               const SizedBox(height: 20),
               FilledButton.icon(
-                onPressed: _salvar,
-                icon: const Icon(Icons.save),
-                label: const Text('Salvar filme'),
+                onPressed: _salvando ? null : _salvar,
+                icon: _salvando
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save),
+                label: Text(_salvando ? 'Salvando...' : 'Salvar filme'),
               ),
             ],
           ),
