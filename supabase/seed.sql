@@ -1,11 +1,12 @@
 -- Catálogo inicial - Dicas de Filmes
--- Execute este arquivo no SQL Editor do Supabase.
+-- Cole TODO este conteúdo no SQL Editor do Supabase e clique em RUN.
 
 -- 1) Garante as colunas usadas pelo app
 alter table public.filmes add column if not exists genero text;
 alter table public.filmes add column if not exists destaque boolean default false;
+alter table public.filmes alter column comentario drop not null;
 
--- 2) Permissões de leitura para o app (caso ainda não existam)
+-- 2) Permissões de leitura para o app
 grant usage on schema public to anon;
 grant select on public.filmes to anon;
 
@@ -18,7 +19,7 @@ for select
 to anon
 using (true);
 
--- 3) Permitir cadastro pelo app (usando a chave publishable)
+-- 3) Permitir cadastro pelo app (chave publishable)
 drop policy if exists "Cadastro publico de filmes" on public.filmes;
 create policy "Cadastro publico de filmes"
 on public.filmes
@@ -26,7 +27,7 @@ for insert
 to anon
 with check (true);
 
--- 4) Bucket para imagens (crie também pelo painel Storage se preferir)
+-- 4) Bucket para imagens
 insert into storage.buckets (id, name, public)
 values ('filmes', 'filmes', true)
 on conflict (id) do nothing;
