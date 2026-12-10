@@ -7,9 +7,24 @@ class FilmeCard extends StatelessWidget {
 
   final Filme filme;
 
+  Widget _estrelinhas(double nota) {
+    final quantidade = (nota / 2).round().clamp(0, 5);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(5, (i) {
+        return Icon(
+          i < quantidade ? Icons.star : Icons.star_border,
+          color: Colors.amber,
+          size: 16,
+        );
+      }),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final comentario = filme.comentario?.trim() ?? '';
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
@@ -37,41 +52,66 @@ class FilmeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Text(
+                  filme.titulo,
+                  style: tema.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 4,
                   children: [
-                    Expanded(
-                      child: Text(
-                        filme.titulo,
-                        style: tema.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    _estrelinhas(filme.avaliacao),
+                    Text(
+                      filme.avaliacao.toStringAsFixed(1),
+                      style: tema.textTheme.bodyMedium,
                     ),
-                    const Icon(Icons.star, color: Colors.amber, size: 20),
-                    const SizedBox(width: 4),
-                    Text(filme.avaliacao.toStringAsFixed(1)),
+                    Text(
+                      'Nota do público',
+                      style: tema.textTheme.bodySmall,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: tema.colorScheme.outline),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    filme.genero,
+                    style: tema.textTheme.bodySmall,
+                  ),
+                ),
+                const SizedBox(height: 10),
                 Text(
                   filme.sinopse,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: tema.textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: tema.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(8),
+                if (comentario.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: tema.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Comentário: $comentario',
+                      style: tema.textTheme.bodySmall,
+                    ),
                   ),
-                  child: Text(
-                    'Comentário: ${filme.comentario}',
-                    style: tema.textTheme.bodySmall,
-                  ),
-                ),
+                ],
               ],
             ),
           ),

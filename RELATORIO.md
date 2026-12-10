@@ -31,6 +31,15 @@
 - Adicionados estados de carregamento, erro e lista vazia.
 - Teste ajustado para validar o `FilmeCard` sem depender do Supabase.
 - Validações executadas: `flutter analyze` e `flutter test`.
-- Observação: a consulta direta à API do Supabase retornou 401; verificar a chave publishable e o status do projeto no painel do Supabase.
+- Observação: a consulta direta à API do Supabase retornou 401; a permissão de leitura para `anon` foi corrigida no painel do Supabase.
 
 Status: commit 4 validado e enviado ao GitHub.
+
+## Commit 5 — Formulário administrativo e melhorias no card
+
+- Modelo `Filme` atualizado com `genero`, `destaque` e `comentario` opcional.
+- `FilmeCard` passou a mostrar estrelas visuais, rótulo "Nota do público", chip de gênero e comentário só quando existir.
+- Criado `lib/admin.dart` com formulário de cadastro (título, sinopse, gênero, URL da imagem, comentário opcional e opção de Dica da semana).
+- Adicionadas validações de campos e confirmação ao sair com dados preenchidos.
+- O botão de salvar valida os dados (a gravação no Supabase será conectada no Commit 6).
+- Validações executadas: `flutter analyze` e `flutter test`.

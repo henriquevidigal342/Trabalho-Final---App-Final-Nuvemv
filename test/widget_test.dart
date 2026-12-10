@@ -9,6 +9,7 @@ void main() {
     final filme = Filme(
       titulo: 'Filme de Teste',
       sinopse: 'Sinopse de teste.',
+      genero: 'Ação',
       avaliacao: 8.5,
       imagemUrl: 'https://example.com/imagem.jpg',
       comentario: 'Comentário de teste.',
@@ -16,12 +17,14 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: FilmeCard(filme: filme)),
+        home: Scaffold(body: SingleChildScrollView(child: FilmeCard(filme: filme))),
       ),
     );
 
     expect(find.text('Filme de Teste'), findsOneWidget);
     expect(find.text('8.5'), findsOneWidget);
+    expect(find.text('Ação'), findsOneWidget);
+    expect(find.text('Nota do público'), findsOneWidget);
     expect(find.textContaining('Comentário de teste.'), findsOneWidget);
   });
 }
