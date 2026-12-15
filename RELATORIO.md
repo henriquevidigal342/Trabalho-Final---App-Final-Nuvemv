@@ -50,3 +50,12 @@ Status: commit 4 validado e enviado ao GitHub.
 - `lib/admin.dart` passou a salvar filmes no banco, com upload de imagem, indicador de carregamento e mensagens de sucesso/erro.
 - Criado `supabase/seed.sql` com ajustes de colunas/policies e um catálogo inicial de filmes.
 - Validações executadas: `flutter analyze` e `flutter test`.
+
+## Commit 7 — Administração com listagem e exclusão
+
+- `lib/admin.dart` reorganizado em abas: **Cadastrar** e **Filmes publicados**.
+- Aba de filmes publicados usa `StreamBuilder` para listar em tempo real.
+- Adicionada exclusão com diálogo de confirmação e SnackBar de feedback.
+- Adicionado controle para marcar/desmarcar a "Dica da semana" (`destaque`).
+- `FilmeService` recebeu `removerFilme()` e `definirDestaque()`.
+- Validações executadas: `flutter analyze` e `flutter test`.

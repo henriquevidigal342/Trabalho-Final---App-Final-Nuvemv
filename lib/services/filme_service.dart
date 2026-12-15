@@ -37,6 +37,21 @@ class FilmeService {
   }
 
   Future<void> adicionarFilme(Filme filme) async {
+    if (filme.destaque) {
+      await _client.from('filmes').update({'destaque': false}).eq('destaque', true);
+    }
     await _client.from('filmes').insert(filme.toMap());
+  }
+
+  Future<void> removerFilme(String id) async {
+    await _client.from('filmes').delete().eq('id', id);
+  }
+
+  Future<void> definirDestaque(Filme filme) async {
+    final novoValor = !filme.destaque;
+    await _client.from('filmes').update({'destaque': false}).eq('destaque', true);
+    if (novoValor && filme.id != null) {
+      await _client.from('filmes').update({'destaque': true}).eq('id', filme.id!);
+    }
   }
 }
