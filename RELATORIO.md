@@ -31,7 +31,7 @@
 - Adicionados estados de carregamento, erro e lista vazia.
 - Teste ajustado para validar o `FilmeCard` sem depender do Supabase.
 - Validações executadas: `flutter analyze` e `flutter test`.
-- Observação: a consulta direta à API do Supabase retornou 401; a permissão de leitura para `anon` foi corrigida no painel do Supabase.
+- Observação: a permissão de leitura para `anon` foi corrigida no painel do Supabase.
 
 Status: commit 4 validado e enviado ao GitHub.
 
@@ -41,7 +41,7 @@ Status: commit 4 validado e enviado ao GitHub.
 - `FilmeCard` passou a mostrar estrelas visuais, rótulo "Nota do público", chip de gênero e comentário só quando existir.
 - Criado `lib/admin.dart` com formulário de cadastro (título, sinopse, gênero, URL da imagem, comentário opcional e opção de Dica da semana).
 - Adicionadas validações de campos e confirmação ao sair com dados preenchidos.
-- O botão de salvar valida os dados (a gravação no Supabase será conectada no Commit 6).
+- O botão de salvar valida os dados (a gravação no Supabase seria conectada no Commit 6).
 - Validações executadas: `flutter analyze` e `flutter test`.
 
 ## Commit 6 — Salvamento no Supabase e catálogo inicial
@@ -59,3 +59,18 @@ Status: commit 4 validado e enviado ao GitHub.
 - Adicionado controle para marcar/desmarcar a "Dica da semana" (`destaque`).
 - `FilmeService` recebeu `removerFilme()` e `definirDestaque()`.
 - Validações executadas: `flutter analyze` e `flutter test`.
+
+## Commit 8 — Detalhes, busca e revisão final
+
+- Criada a tela `lib/screens/filme_detalhes_page.dart` com pôster, nota, gênero, sinopse e comentário.
+- `lib/main.dart` ganhou busca por título, filtro por gênero (chips), seção de "Dica da semana" e navegação para detalhes.
+- Adicionados Hero no pôster, estado vazio com ação de cadastro e botão "Tentar novamente" em erro.
+- `README.md` revisado com diagrama, estrutura e instruções de execução.
+- Validações executadas: `flutter analyze` e `flutter test`.
+
+## Estado final
+
+- App do usuário: timeline em tempo real, busca, filtro por gênero, destaque da semana e detalhes.
+- Admin: cadastro com validação/upload, listagem em tempo real, exclusão e destaque.
+- Nuvem: Supabase (banco, API, realtime e storage).
+- Commits oficiais do projeto: 1 a 8.
